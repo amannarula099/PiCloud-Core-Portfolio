@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PiCloud</title>
+
+    <!-- Tailwind (needed for dashboard UI) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="bg-[#0b132b] text-white font-sans">
+
+    <div class="flex">
+
+        <!-- SIDEBAR -->
+        <div class="w-64 h-screen bg-[#171f33] p-6 flex flex-col justify-between fixed">
+
+            <div>
+                <h1 class="text-2xl font-bold text-blue-400">PiCloud</h1>
+                <p class="text-sm text-gray-400 mb-8">Core</p>
+
+                <nav class="space-y-4">
+                    <a href="/storage/dashboard/" class="block text-white font-medium">
+                        Dashboard
+                    </a>
+
+                    <a href="/activity/" class="block text-gray-400 hover:text-white">
+                        Activity
+                    </a>
+                </nav>
+            </div>
+
+<!-- STORAGE -->
+<div class="mt-10">
+
+    <p class="text-xs text-gray-400 mb-2">Storage</p>
+
+    <div class="w-full bg-gray-700 h-2 rounded">
+        <div class="bg-blue-500 h-2 rounded"
+             style="width: {{ percent }}%">
+        </div>
+    </div>
+
+    <p class="text-xs mt-2 text-gray-400">
+        {{ used|filesizeformat }} / {{ quota|filesizeformat }}
+    </p>
+
+</div>
+
+        </div>
+
+        <!-- MAIN CONTENT AREA -->
+        <div class="flex-1 ml-64">
+
+            <!-- TOP BAR -->
+            <div class="flex justify-end items-center p-4 border-b border-[#1c2541]">
+
+                <span class="text-gray-300">
+                    {{ request.user.get_username }}
+                </span>
+
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="ml-4 bg-red-500 px-3 py-1 rounded hover:bg-red-600">Logout</button>
+                </form>
+
+            </div>
+
+            <!-- PAGE CONTENT -->
+            <div class="p-6">
+                {% block content %}
+                {% endblock %}
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+
+</body>
+</html>

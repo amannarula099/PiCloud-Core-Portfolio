@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block content %}
+
+<!-- MAIN -->
+<div class="p-8">
+
+    <h2 class="text-3xl font-bold mb-6">My Files</h2>
+
+    <!-- BREADCRUMB -->
+    <div class="mb-4 text-sm text-gray-400">
+
+        <a href="/storage/dashboard/" class="hover:text-white">Root</a>
+
+        {% for crumb in breadcrumbs %}
+            <span> > </span>
+            <a href="?folder_id={{ crumb.id }}" class="hover:text-white">
+                {{ crumb.name }}
+            </a>
+        {% endfor %}
+
+    </div>
+
+    <!-- CREATE FOLDER -->
+    <form method="POST" action="/storage/folder/create/" class="mb-4 flex gap-2">
+        {% csrf_token %}
+        <input type="hidden" name="parent_id" value="{{ current_folder.id }}">
+
+        <input type="text" name="name" placeholder="New Folder"
+               class="bg-[#1e293b] px-3 py-2 rounded text-white outline-none">
+
+        <button class="bg-yellow-500 px-4 py-2 rounded text-black font-semibold">
+            Create Folder
+        </button>
+    </form>
+
+    <!-- UPLOAD -->
+    <form method="POST" action="/storage/upload/" enctype="multipart/form-data" class="mb-6 flex gap-4 items-center">
+        {% csrf_token %}
+        <input type="hidden" name="folder_id" value="{{ current_folder.id }}">
+
+        <input type="file" name="file" class="text-sm">
+
+        <button class="bg-blue-500 px-4 py-2 rounded-lg hover:bg-blue-600 transition">
+            Upload File
+        </button>
+    </form>
+
+    <!-- FILE LIST -->
+    <div class="bg-[#1e293b] rounded-xl overflow-hidden shadow-lg">
+
+        <table class="w-full">
+
+            <thead class="bg-[#222a3d] text-gray-300 text-sm">
+                <tr>
+                    <th class="p-4 text-left">File</th>
+                    <th class="p-4 text-left">Size</th>
+                    <th class="p-4 text-left">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for folder in folders %}
+                <tr class="border-t border-gray-700 hover:bg-[#26324a]">
+
+                    <td class="p-4 text-yellow-400 font-semibold">
+                        📁 <a href="?folder_id={{ folder.id }}">{{ folder.name }}</a>
+                    </td>
+
+                    <td class="p-4 text-gray-400">—</td>
+
+                    <td class="p-4 flex gap-3">
+
+                        <form method="POST" action="/storage/folder/delete/{{ folder.id }}/">
+                            {% csrf_token %}
+                            <button class="text-red-400 hover:underline">
+                                Delete
+                            </button>
+                        </form>
+
+                    </td>
+
+                </tr>
+                {% endfor %}
+
+                {% if not files and not folders %}
+                <tr>
+                    <td colspan="3" class="text-center py-10 text-gray-400">
+                        No files or folders here
+                    </td>
+                </tr>
+                {% endif %}
+
+                {% for file in files %}
+                <tr class="border-t border-gray-700 hover:bg-[#26324a] transition">
+
+                    <td class="p-4">{{ file.original_name }}</td>
+
+                    <td class="p-4 text-gray-400">{{ file.size_bytes|filesizeformat }}</td>
+
+                    <td class="p-4 flex gap-4 items-center">
+
+                        <!-- DOWNLOAD -->
+                        <a href="/storage/download/{{ file.id }}/"
+                           class="text-blue-400 hover:scale-110 transition duration-200">
+                            <i data-lucide="download" class="w-5 h-5"></i>
+                        </a>
+
+                        <!-- PREVIEW -->
+                        <a href="/storage/preview/{{ file.id }}/"
+                           class="text-green-400 hover:scale-110 transition duration-200">
+                            <i data-lucide="eye" class="w-5 h-5"></i>
+                        </a>
+
+                        <!-- DELETE -->
+                        <form method="POST" action="/storage/delete/{{ file.id }}/">
+                            {% csrf_token %}
+                            <button class="text-red-400 hover:scale-110 transition duration-200">
+                                <i data-lucide="trash-2" class="w-5 h-5"></i>
+                            </button>
+                        </form>
+
+                    </td>
+
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- STORAGE -->
+    <div class="mt-6 text-sm text-gray-400">
+        Storage: {{ used }} / {{ quota }}
+    </div>
+
+</div>
+
+<script>
+lucide.createIcons();
+</script>
+
+{% endblock %}
